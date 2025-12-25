@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { LayoutGrid, Users, Calendar, UserCheck, FileText, Bell, Search, Menu, X, Clock, TrendingUp, AlertCircle, CheckCircle, BookOpen, Settings } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { LayoutGrid, Users, Calendar, UserCheck, FileText, Bell, Search, Menu, X, Clock, TrendingUp, AlertCircle, CheckCircle, BookOpen, Settings, LogOut, Home } from 'lucide-react';
 
-export default function GV_main() {
+export default function GV_Main() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifications, setNotifications] = useState(5);
 
+  // --- Dữ liệu Mock ---
   const stats = [
     { icon: Users, label: 'Tổng nhóm TH', value: '48', color: 'bg-blue-500', detail: 'Học kỳ 1 2024-2025' },
     { icon: Calendar, label: 'Lịch TH đã xếp', value: '156', color: 'bg-green-500', detail: 'buổi trong kỳ' },
@@ -13,18 +15,18 @@ export default function GV_main() {
   ];
 
   const quickActions = [
-    { id: 1, title: 'Phân nhóm thực hành', icon: Users, color: 'from-blue-500 to-blue-600', link: '/phan-nhom-th', description: 'Chia sinh viên thành các nhóm TH' },
-    { id: 2, title: 'Xếp lịch nhóm TH', icon: Calendar, color: 'from-green-500 to-green-600', link: '/xep-lich-th', description: 'Sắp xếp thời gian và phòng máy' },
-    { id: 3, title: 'Công bố lịch TH', icon: Bell, color: 'from-purple-500 to-purple-600', link: '/cong-bo-lich', description: 'Thông báo lịch cho SV và GV' },
-    { id: 4, title: 'Phân chia cán bộ', icon: UserCheck, color: 'from-orange-500 to-orange-600', link: '/phan-chia-cb', description: 'Phân công giảng viên hướng dẫn' },
-    { id: 5, title: 'Báo cáo cuối kỳ', icon: FileText, color: 'from-red-500 to-red-600', link: '/bao-cao-cuoi-ky', description: 'Tổng hợp giờ giảng và công tác' }
+    { id: 1, title: 'Phân nhóm thực hành', icon: Users, color: 'from-blue-500 to-blue-600', link: '/academic-affairs/group-assign', description: 'Chia sinh viên thành các nhóm TH' },
+    { id: 2, title: 'Xếp lịch nhóm TH', icon: Calendar, color: 'from-green-500 to-green-600', link: '/academic-affairs/view-schedule', description: 'Sắp xếp thời gian và phòng máy' },
+    { id: 3, title: 'Công bố lịch TH', icon: Bell, color: 'from-purple-500 to-purple-600', link: '/academic-affairs/publish-schedule', description: 'Thông báo lịch cho SV và GV' },
+    { id: 4, title: 'Phân chia cán bộ', icon: UserCheck, color: 'from-orange-500 to-orange-600', link: '/academic-affairs/assign-instructor', description: 'Phân công giảng viên hướng dẫn' },
+    { id: 5, title: 'Báo cáo cuối kỳ', icon: FileText, color: 'from-red-500 to-red-600', link: '/academic-affairs/report', description: 'Tổng hợp giờ giảng và công tác' }
   ];
 
   const recentActivities = [
-    { id: 1, action: 'Phân nhóm mới', subject: 'Lập trình Web - 3 nhóm', time: '30 phút trước', user: 'Admin', type: 'group' },
-    { id: 2, action: 'Xếp lịch', subject: 'Cơ sở dữ liệu - Tuần 5', time: '2 giờ trước', user: 'Trợ lý GV', type: 'schedule' },
-    { id: 3, action: 'Phân công GV', subject: 'TS. Nguyễn Văn A - 4 nhóm', time: '5 giờ trước', user: 'Admin', type: 'assign' },
-    { id: 4, action: 'Công bố lịch', subject: 'Lịch tuần 6 - HK1 2024', time: '1 ngày trước', user: 'Admin', type: 'publish' }
+    { id: 1, action: 'Phân nhóm mới', subject: 'Lập trình Web - 3 nhóm', time: '30 phút trước', type: 'group' },
+    { id: 2, action: 'Xếp lịch', subject: 'Cơ sở dữ liệu - Tuần 5', time: '2 giờ trước', type: 'schedule' },
+    { id: 3, action: 'Phân công GV', subject: 'TS. Nguyễn Văn A - 4 nhóm', time: '5 giờ trước', type: 'assign' },
+    { id: 4, action: 'Công bố lịch', subject: 'Lịch tuần 6 - HK1 2024', time: '1 ngày trước', type: 'publish' }
   ];
 
   const pendingTasks = [
@@ -40,6 +42,7 @@ export default function GV_main() {
     { id: 3, subject: 'Mạng máy tính', groups: 2, date: '25/12/2024', sessions: 2, status: 'pending' }
   ];
 
+  // --- Helper Functions ---
   const getPriorityBadge = (priority) => {
     const config = {
       high: { bg: 'bg-red-100', text: 'text-red-700', label: 'Ưu tiên cao' },
@@ -61,204 +64,232 @@ export default function GV_main() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      {/* Header */}
-      <header className="bg-white shadow-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
-              </button>
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-                  <LayoutGrid className="text-white" size={24} />
-                </div>
-                <div>
-                  <h1 className="text-xl font-bold text-gray-800">IT Practice Admin</h1>
-                  <p className="text-xs text-gray-500">Giáo vụ Khoa CNTT</p>
-                </div>
+    <div className="min-h-screen bg-slate-50 flex">
+      
+      {/* Sidebar Mobile Overlay */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        ></div>
+      )}
+
+      {/* Sidebar Navigation */}
+      <aside className={`
+        fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white shadow-xl transform transition-transform duration-300 ease-in-out
+        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+      `}>
+        <div className="h-full flex flex-col">
+          <div className="flex items-center justify-between p-4 border-b">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                <LayoutGrid className="text-white" size={20} />
               </div>
+              <span className="font-bold text-xl text-gray-800">IT Practice</span>
+            </div>
+            <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-gray-500">
+              <X size={24} />
+            </button>
+          </div>
+
+          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+            <Link to="/" className="flex items-center gap-3 px-4 py-3 bg-blue-50 text-blue-700 rounded-lg font-medium">
+              <Home size={20} /> Dashboard
+            </Link>
+            {quickActions.map(item => {
+              const Icon = item.icon;
+              return (
+                <Link key={item.id} to={item.link} className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
+                  <Icon size={20} /> {item.title}
+                </Link>
+              )
+            })}
+          </nav>
+
+          <div className="p-4 border-t">
+            <button className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:text-red-600 w-full hover:bg-red-50 rounded-lg transition-colors">
+              <LogOut size={20} /> Đăng xuất
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        
+        {/* Header */}
+        <header className="bg-white shadow-sm sticky top-0 z-30">
+          <div className="px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div className="flex items-center gap-4">
+              <button 
+                onClick={() => setSidebarOpen(true)}
+                className="lg:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+              >
+                <Menu size={24} />
+              </button>
+              <h2 className="text-lg font-semibold text-gray-800 hidden sm:block">Dashboard</h2>
             </div>
 
             <div className="flex items-center space-x-4">
-              <div className="hidden md:flex items-center bg-gray-100 rounded-lg px-4 py-2 w-64">
+               <div className="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2 w-64">
                 <Search size={18} className="text-gray-400 mr-2" />
-                <input
-                  type="text"
-                  placeholder="Tìm kiếm..."
-                  className="bg-transparent outline-none text-sm w-full"
-                />
+                <input type="text" placeholder="Tìm kiếm..." className="bg-transparent outline-none text-sm w-full" />
               </div>
 
-              <button className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors">
-                <Bell size={22} className="text-gray-600" />
+              <button className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-full">
+                <Bell size={20} />
                 {notifications > 0 && (
-                  <span className="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-                    {notifications}
-                  </span>
+                  <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
                 )}
               </button>
 
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
+              <div className="flex items-center gap-3 pl-4 border-l">
+                <div className="text-right hidden md:block">
+                  <p className="text-sm font-medium text-gray-800">Trợ lý Giáo vụ</p>
+                  <p className="text-xs text-gray-500">Admin</p>
+                </div>
+                <div className="w-9 h-9 bg-gradient-to-tr from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-sm ring-2 ring-white shadow-sm">
                   GV
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Welcome Section */}
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-800 mb-2">Chào mừng trở lại! 👋</h2>
-          <p className="text-gray-600">Hôm nay là thứ Hai, ngày 23 tháng 12 năm 2024 • Vai trò: Trợ lý Giáo vụ</p>
-        </div>
+        {/* Scrollable Content */}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+          
+          {/* Welcome */}
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold text-gray-900">Chào mừng trở lại! 👋</h1>
+            <p className="text-gray-500 mt-1">Tổng quan tình hình thực hành Khoa CNTT hôm nay.</p>
+          </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {stats.map((stat, index) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={index}
-                className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow p-6"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <div className={`${stat.color} w-12 h-12 rounded-lg flex items-center justify-center`}>
-                    <Icon className="text-white" size={24} />
-                  </div>
-                </div>
-                <p className="text-gray-500 text-sm mb-1">{stat.label}</p>
-                <p className="text-3xl font-bold text-gray-800 mb-1">{stat.value}</p>
-                <p className="text-xs text-gray-500">{stat.detail}</p>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Quick Actions */}
-        <div className="mb-8">
-          <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <LayoutGrid className="text-blue-600" size={24} />
-            Chức năng chính
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {quickActions.map((action) => {
-              const Icon = action.icon;
+          {/* Stats Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {stats.map((stat, index) => {
+              const Icon = stat.icon;
               return (
-                <a
-                  key={action.id}
-                  href={action.link}
-                  className="bg-white rounded-xl shadow-sm hover:shadow-lg transition-all p-6 group cursor-pointer"
-                >
-                  <div className={`w-14 h-14 bg-gradient-to-br ${action.color} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                    <Icon className="text-white" size={28} />
+                <div key={index} className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className={`${stat.color} p-3 rounded-lg bg-opacity-10`}>
+                      <Icon className={`w-6 h-6 ${stat.color.replace('bg-', 'text-')}`} />
+                    </div>
+                    <span className="text-xs font-medium text-gray-400 bg-gray-50 px-2 py-1 rounded">HK1 24-25</span>
                   </div>
-                  <h4 className="text-lg font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors">
-                    {action.title}
-                  </h4>
-                  <p className="text-sm text-gray-600">{action.description}</p>
-                </a>
+                  <h3 className="text-2xl font-bold text-gray-900">{stat.value}</h3>
+                  <p className="text-sm text-gray-500">{stat.label}</p>
+                </div>
               );
             })}
           </div>
-        </div>
 
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Pending Tasks */}
-          <div className="lg:col-span-2 bg-white rounded-xl shadow-sm p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-bold text-gray-800 flex items-center">
-                <AlertCircle className="mr-2 text-orange-600" size={24} />
-                Công việc cần xử lý
-              </h3>
-              <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                Xem tất cả →
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {pendingTasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 hover:shadow-sm transition-all"
-                >
-                  <div className="flex items-start justify-between mb-2">
-                    <h4 className="font-semibold text-gray-800 flex-1">{task.task}</h4>
-                    {getPriorityBadge(task.priority)}
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600 flex items-center gap-1">
-                      <Clock size={14} />
-                      Hạn: {task.deadline}
-                    </span>
-                    {getStatusBadge(task.status)}
-                  </div>
-                </div>
-              ))}
-            </div>
+          {/* Quick Actions Grid */}
+          <div className="mb-8">
+             <h3 className="text-lg font-bold text-gray-900 mb-4">Truy cập nhanh</h3>
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                {quickActions.map(action => {
+                  const Icon = action.icon;
+                  return (
+                    <Link key={action.id} to={action.link} className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:border-blue-500 hover:shadow-md transition-all group">
+                      <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${action.color} flex items-center justify-center text-white mb-3 shadow-sm group-hover:scale-110 transition-transform`}>
+                        <Icon size={20} />
+                      </div>
+                      <h4 className="font-semibold text-gray-800 text-sm">{action.title}</h4>
+                      <p className="text-xs text-gray-500 mt-1 line-clamp-1">{action.description}</p>
+                    </Link>
+                  )
+                })}
+             </div>
           </div>
 
-          {/* Recent Activities */}
-          <div className="bg-white rounded-xl shadow-sm p-6">
-            <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center">
-              <TrendingUp className="mr-2 text-green-600" size={24} />
-              Hoạt động gần đây
-            </h3>
-
-            <div className="space-y-4">
-              {recentActivities.map((activity) => (
-                <div key={activity.id} className="flex items-start space-x-3">
-                  <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0">
-                    <FileText size={16} className="text-gray-600" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800 truncate">
-                      {activity.action}
-                    </p>
-                    <p className="text-xs text-gray-500 truncate">{activity.subject}</p>
-                    <p className="text-xs text-gray-400 mt-1">{activity.time}</p>
-                  </div>
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            {/* Left Column (Tasks & Activities) */}
+            <div className="xl:col-span-2 space-y-6">
+              
+              {/* Pending Tasks */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="p-6 border-b border-gray-100 flex justify-between items-center">
+                  <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                    <AlertCircle size={20} className="text-orange-500" /> Công việc cần xử lý
+                  </h3>
+                  <button className="text-sm text-blue-600 hover:underline">Xem tất cả</button>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Upcoming Schedules */}
-        <div className="mt-6 bg-white rounded-xl shadow-sm p-6">
-          <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
-            <Calendar className="mr-2 text-purple-600" size={24} />
-            Lịch TH tuần này
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {upcomingSchedules.map((schedule) => (
-              <div
-                key={schedule.id}
-                className="border border-gray-200 rounded-lg p-4 hover:border-purple-300 hover:shadow-sm transition-all"
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <h4 className="font-semibold text-gray-800 mb-1">{schedule.subject}</h4>
-                    <p className="text-sm text-gray-600">{schedule.groups} nhóm • {schedule.sessions} buổi</p>
-                  </div>
-                  {getStatusBadge(schedule.status)}
-                </div>
-                <div className="flex items-center text-sm text-gray-600">
-                  <Calendar size={14} className="mr-1" />
-                  {schedule.date}
+                <div className="divide-y divide-gray-100">
+                  {pendingTasks.map(task => (
+                    <div key={task.id} className="p-4 hover:bg-gray-50 transition-colors flex items-start gap-3">
+                      <div className={`mt-1 w-2 h-2 rounded-full ${task.priority === 'high' ? 'bg-red-500' : 'bg-yellow-500'}`}></div>
+                      <div className="flex-1">
+                        <div className="flex justify-between items-start">
+                          <h4 className="font-medium text-gray-900 text-sm">{task.task}</h4>
+                          {getStatusBadge(task.status)}
+                        </div>
+                        <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                          <span className="flex items-center gap-1"><Clock size={12}/> Hạn: {task.deadline}</span>
+                          {getPriorityBadge(task.priority)}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))}
+
+               {/* Upcoming Schedules */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="p-6 border-b border-gray-100">
+                  <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                    <Calendar size={20} className="text-blue-500" /> Lịch thực hành tuần này
+                  </h3>
+                </div>
+                <div className="p-4 grid gap-4">
+                  {upcomingSchedules.map(schedule => (
+                    <div key={schedule.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
+                       <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-white rounded-lg flex flex-col items-center justify-center text-xs font-bold text-gray-700 shadow-sm border">
+                            <span>T2</span>
+                            <span className="text-blue-600">23</span>
+                          </div>
+                          <div>
+                            <h4 className="font-medium text-gray-900 text-sm">{schedule.subject}</h4>
+                            <p className="text-xs text-gray-500">{schedule.groups} nhóm • {schedule.sessions} buổi</p>
+                          </div>
+                       </div>
+                       {getStatusBadge(schedule.status)}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+
+            {/* Right Column (Activities) */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 h-fit">
+              <div className="p-6 border-b border-gray-100">
+                <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                  <TrendingUp size={20} className="text-green-500" /> Hoạt động gần đây
+                </h3>
+              </div>
+              <div className="p-6">
+                <div className="relative pl-4 border-l-2 border-gray-100 space-y-6">
+                  {recentActivities.map((activity, idx) => (
+                    <div key={activity.id} className="relative">
+                      <div className={`absolute -left-[21px] top-1 w-3 h-3 rounded-full border-2 border-white shadow-sm
+                        ${activity.type === 'publish' ? 'bg-green-500' : 'bg-blue-500'}
+                      `}></div>
+                      <p className="text-xs text-gray-400 mb-0.5">{activity.time}</p>
+                      <h4 className="text-sm font-medium text-gray-900">{activity.action}</h4>
+                      <p className="text-xs text-gray-500 mt-1">{activity.subject}</p>
+                    </div>
+                  ))}
+                </div>
+                <button className="w-full mt-6 py-2 text-sm text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+                  Xem lịch sử hoạt động
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
+
+        </main>
       </div>
     </div>
   );

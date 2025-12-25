@@ -1,19 +1,28 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, MapPin, User, BookOpen, ChevronRight, ChevronLeft, Filter, Download, CheckCircle, XCircle, AlertCircle, Users, Award } from 'lucide-react';
 
-export default function LichTH() {
-  const [currentWeek, setCurrentWeek] = useState(0);
-  const [viewMode, setViewMode] = useState('week'); // week or month
-  const [filterSubject, setFilterSubject] = useState('all');
+// ==================== DATA & API FUNCTIONS ====================
+// TODO: Replace these with actual API calls
 
-  const subjects = [
+const fetchSubjects = async () => {
+  // TODO: Replace with actual API call
+  // const response = await fetch('/api/student/subjects');
+  // return response.json();
+  
+  return [
     { id: 1, code: 'IT002', name: 'Cơ sở dữ liệu', color: 'blue' },
     { id: 2, code: 'IT005', name: 'Lập trình Web', color: 'purple' },
     { id: 3, code: 'IT001', name: 'Lập trình OOP', color: 'green' },
     { id: 4, code: 'IT004', name: 'Mạng máy tính', color: 'orange' }
   ];
+};
 
-  const scheduleData = [
+const fetchScheduleData = async (subjectFilter = 'all', weekOffset = 0) => {
+  // TODO: Replace with actual API call
+  // const response = await fetch(`/api/student/schedule?subject=${subjectFilter}&week=${weekOffset}`);
+  // return response.json();
+  
+  return [
     {
       id: 1,
       subject: 'Cơ sở dữ liệu',
@@ -117,42 +126,159 @@ export default function LichTH() {
       attendanceStatus: 'absent'
     }
   ];
+};
 
-  const getColorClasses = (color, type = 'bg') => {
-    const colors = {
-      blue: { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-300', gradient: 'from-blue-500 to-blue-600' },
-      purple: { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-300', gradient: 'from-purple-500 to-purple-600' },
-      green: { bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-300', gradient: 'from-green-500 to-green-600' },
-      orange: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300', gradient: 'from-orange-500 to-orange-600' }
-    };
-    return colors[color] || colors.blue;
-  };
+const exportSchedule = async (scheduleData, format = 'pdf') => {
+  // TODO: Replace with actual API call
+  // const response = await fetch('/api/student/schedule/export', {
+  //   method: 'POST',
+  //   body: JSON.stringify({ data: scheduleData, format })
+  // });
+  // return response.blob();
+  
+  console.log('Exporting schedule:', format);
+  alert(`Xuất lịch ${format.toUpperCase()} - Chức năng sẽ được tích hợp với backend`);
+};
 
-  const getStatusBadge = (status, attendanceStatus) => {
-    if (status === 'completed') {
-      if (attendanceStatus === 'present') {
-        return (
-          <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 flex items-center gap-1">
-            <CheckCircle size={14} />
-            Đã điểm danh
-          </span>
-        );
-      } else if (attendanceStatus === 'absent') {
-        return (
-          <span className="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 flex items-center gap-1">
-            <XCircle size={14} />
-            Vắng mặt
-          </span>
-        );
+// ==================== CUSTOM HOOKS ====================
+
+const useScheduleData = () => {
+  const [subjects, setSubjects] = useState([]);
+  const [scheduleData, setScheduleData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [filterSubject, setFilterSubject] = useState('all');
+  const [currentWeek, setCurrentWeek] = useState(0);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        const [subjectsData, scheduleDataResponse] = await Promise.all([
+          fetchSubjects(),
+          fetchScheduleData(filterSubject, currentWeek)
+        ]);
+        
+        setSubjects(subjectsData);
+        setScheduleData(scheduleDataResponse);
+      } catch (err) {
+        setError(err.message);
+        console.error('Error loading schedule data:', err);
+      } finally {
+        setLoading(false);
       }
+    };
+
+    loadData();
+  }, [filterSubject, currentWeek]);
+
+  const refreshSchedule = async () => {
+    try {
+      const scheduleDataResponse = await fetchScheduleData(filterSubject, currentWeek);
+      setScheduleData(scheduleDataResponse);
+    } catch (err) {
+      setError(err.message);
     }
-    return (
-      <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700 flex items-center gap-1">
-        <Clock size={14} />
-        Sắp diễn ra
-      </span>
-    );
   };
+
+  return { 
+    subjects, 
+    scheduleData, 
+    loading, 
+    error,
+    filterSubject,
+    setFilterSubject,
+    currentWeek,
+    setCurrentWeek,
+    refreshSchedule
+  };
+};
+
+// ==================== UTILITY FUNCTIONS ====================
+
+const getColorClasses = (color, type = 'bg') => {
+  const colors = {
+    blue: { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-300', gradient: 'from-blue-500 to-blue-600' },
+    purple: { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-300', gradient: 'from-purple-500 to-purple-600' },
+    green: { bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-300', gradient: 'from-green-500 to-green-600' },
+    orange: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300', gradient: 'from-orange-500 to-orange-600' }
+  };
+  return colors[color] || colors.blue;
+};
+
+const getStatusBadge = (status, attendanceStatus) => {
+  if (status === 'completed') {
+    if (attendanceStatus === 'present') {
+      return (
+        <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 flex items-center gap-1">
+          <CheckCircle size={14} />
+          Đã điểm danh
+        </span>
+      );
+    } else if (attendanceStatus === 'absent') {
+      return (
+        <span className="px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 flex items-center gap-1">
+          <XCircle size={14} />
+          Vắng mặt
+        </span>
+      );
+    }
+  }
+  return (
+    <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700 flex items-center gap-1">
+      <Clock size={14} />
+      Sắp diễn ra
+    </span>
+  );
+};
+
+// ==================== MAIN COMPONENT ====================
+
+export default function LichTH() {
+  const [viewMode, setViewMode] = useState('week');
+  
+  const { 
+    subjects, 
+    scheduleData, 
+    loading, 
+    error,
+    filterSubject,
+    setFilterSubject,
+    currentWeek,
+    setCurrentWeek,
+    refreshSchedule
+  } = useScheduleData();
+
+  const handleExport = () => {
+    exportSchedule(filteredSchedule, 'pdf');
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Đang tải lịch học...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-600 mb-4">Có lỗi xảy ra: {error}</p>
+          <button 
+            onClick={refreshSchedule}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          >
+            Thử lại
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const filteredSchedule = filterSubject === 'all' 
     ? scheduleData 
@@ -263,18 +389,27 @@ export default function LichTH() {
             </div>
 
             <div className="flex items-center gap-3">
-              <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <button 
+                onClick={() => setCurrentWeek(prev => prev - 1)}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
                 <ChevronLeft size={20} />
               </button>
               <span className="font-medium text-gray-700 min-w-[200px] text-center">
                 Tuần 16/12 - 22/12/2024
               </span>
-              <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <button 
+                onClick={() => setCurrentWeek(prev => prev + 1)}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
                 <ChevronRight size={20} />
               </button>
             </div>
 
-            <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2">
+            <button 
+              onClick={handleExport}
+              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2"
+            >
               <Download size={18} />
               Xuất lịch
             </button>

@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ClipboardList, Search, Filter, Calendar, Clock, Users, MapPin, CheckCircle, XCircle, AlertCircle, ChevronRight, BookOpen, User, Award } from 'lucide-react';
 
-export default function DK_monTH() {
-  const [selectedSemester, setSelectedSemester] = useState('HK1-2024');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [selectedCourses, setSelectedCourses] = useState([2, 5]); // Môn đã đăng ký
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [pendingCourse, setPendingCourse] = useState(null);
+// ==================== DATA & API FUNCTIONS ====================
+// TODO: Replace these with actual API calls
 
-  const courses = [
+const fetchCourses = async () => {
+  // TODO: Replace with actual API call
+  // const response = await fetch('/api/student/courses/available');
+  // return response.json();
+  
+  return [
     {
       id: 1,
       code: 'IT001',
@@ -76,39 +76,224 @@ export default function DK_monTH() {
       ]
     }
   ];
+};
 
-  const getStatusBadge = (status) => {
-    const config = {
-      available: { bg: 'bg-green-100', text: 'text-green-700', icon: CheckCircle, label: 'Còn slot' },
-      full: { bg: 'bg-red-100', text: 'text-red-700', icon: XCircle, label: 'Hết slot' },
-      registered: { bg: 'bg-blue-100', text: 'text-blue-700', icon: CheckCircle, label: 'Đã đăng ký' }
+const registerCourse = async (courseId, groupId) => {
+  // TODO: Replace with actual API call
+  // const response = await fetch('/api/student/courses/register', {
+  //   method: 'POST',
+  //   body: JSON.stringify({ courseId, groupId })
+  // });
+  // return response.json();
+  
+  console.log('Registering course:', courseId, 'group:', groupId);
+  return { success: true, message: 'Đăng ký thành công' };
+};
+
+const unregisterCourse = async (courseId) => {
+  // TODO: Replace with actual API call
+  // const response = await fetch(`/api/student/courses/unregister/${courseId}`, {
+  //   method: 'DELETE'
+  // });
+  // return response.json();
+  
+  console.log('Unregistering course:', courseId);
+  return { success: true, message: 'Hủy đăng ký thành công' };
+};
+
+// ==================== CUSTOM HOOKS ====================
+
+const useCourseRegistration = () => {
+  const [courses, setCourses] = useState([]);
+  const [selectedCourses, setSelectedCourses] = useState([2, 5]); // Pre-registered courses
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [processingId, setProcessingId] = useState(null); // Track which button is loading
+
+  useEffect(() => {
+    const loadCourses = async () => {
+      try {
+        setLoading(true);
+        const coursesData = await fetchCourses();
+        setCourses(coursesData);
+      } catch (err) {
+        setError(err.message);
+        console.error('Error loading courses:', err);
+      } finally {
+        setLoading(false);
+      }
     };
-    const statusConfig = config[status] || config.available;
-    const Icon = statusConfig.icon;
-    return (
-      <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusConfig.bg} ${statusConfig.text} flex items-center gap-1 w-fit`}>
-        <Icon size={14} />
-        {statusConfig.label}
-      </span>
-    );
+
+    loadCourses();
+  }, []);
+
+  const handleRegister = async (courseId, groupId) => {
+    setProcessingId(courseId); // Start loading for this course
+    try {
+      const result = await registerCourse(courseId, groupId);
+      if (result.success) {
+        // 1. Update selected courses list
+        setSelectedCourses(prev => [...prev, courseId]);
+        
+        // 2. OPTIMISTIC UI UPDATE - Update slots immediately
+        setCourses(prevCourses => prevCourses.map(course => {
+          if (course.id === courseId) {
+            return {
+              ...course,
+              groups: course.groups.map(g => 
+                g.id === groupId 
+                  ? { ...g, registered: g.registered + 1, registered_group: true }
+                  : g
+              )
+            };
+          }
+          return course;
+        }));
+        
+        return { success: true, message: result.message };
+      }
+      return { success: false, message: result.message || 'Đăng ký thất bại' };
+    } catch (err) {
+      return { success: false, message: err.message };
+    } finally {
+      setProcessingId(null); // Stop loading
+    }
   };
 
-  const handleRegister = (courseId, groupId) => {
+  const handleUnregister = async (courseId) => {
+    try {
+      const result = await unregisterCourse(courseId);
+      if (result.success) {
+        // 1. Remove from selected courses
+        setSelectedCourses(prev => prev.filter(id => id !== courseId));
+        
+        // 2. UPDATE - Decrease slot count
+        setCourses(prevCourses => prevCourses.map(course => {
+          if (course.id === courseId) {
+            return {
+              ...course,
+              groups: course.groups.map(g => 
+                g.registered_group 
+                  ? { ...g, registered: g.registered - 1, registered_group: false }
+                  : g
+              )
+            };
+          }
+          return course;
+        }));
+        
+        return { success: true, message: result.message };
+      }
+      return { success: false, message: result.message || 'Hủy đăng ký thất bại' };
+    } catch (err) {
+      console.error('Error unregistering course:', err);
+      return { success: false, message: err.message };
+    }
+  };
+
+  return {
+    courses,
+    selectedCourses,
+    loading,
+    error,
+    processingId,
+    handleRegister,
+    handleUnregister
+  };
+};
+
+// ==================== UTILITY FUNCTIONS ====================
+
+const getStatusBadge = (status) => {
+  const config = {
+    available: { bg: 'bg-green-100', text: 'text-green-700', icon: CheckCircle, label: 'Còn slot' },
+    full: { bg: 'bg-red-100', text: 'text-red-700', icon: XCircle, label: 'Hết slot' },
+    registered: { bg: 'bg-blue-100', text: 'text-blue-700', icon: CheckCircle, label: 'Đã đăng ký' }
+  };
+  const statusConfig = config[status] || config.available;
+  const Icon = statusConfig.icon;
+  return (
+    <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusConfig.bg} ${statusConfig.text} flex items-center gap-1 w-fit`}>
+      <Icon size={14} />
+      {statusConfig.label}
+    </span>
+  );
+};
+
+// ==================== MAIN COMPONENT ====================
+
+export default function DK_monTH() {
+  const [selectedSemester, setSelectedSemester] = useState('HK1-2024');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [pendingCourse, setPendingCourse] = useState(null);
+
+  const {
+    courses,
+    selectedCourses,
+    loading,
+    error,
+    processingId,
+    handleRegister: registerAction,
+    handleUnregister: unregisterAction
+  } = useCourseRegistration();
+
+  const handleRegisterClick = (courseId, groupId) => {
     setPendingCourse({ courseId, groupId });
     setShowConfirmModal(true);
   };
 
-  const confirmRegister = () => {
+  const confirmRegister = async () => {
     if (pendingCourse) {
-      setSelectedCourses([...selectedCourses, pendingCourse.courseId]);
+      const result = await registerAction(pendingCourse.courseId, pendingCourse.groupId);
+      if (result.success) {
+        alert(result.message);
+      } else {
+        alert('Lỗi: ' + result.message);
+      }
     }
     setShowConfirmModal(false);
     setPendingCourse(null);
   };
 
-  const handleUnregister = (courseId) => {
-    setSelectedCourses(selectedCourses.filter(id => id !== courseId));
+  const handleUnregisterClick = async (courseId) => {
+    if (window.confirm('Bạn có chắc chắn muốn hủy đăng ký môn học này?')) {
+      const result = await unregisterAction(courseId);
+      if (result.success) {
+        alert(result.message);
+      } else {
+        alert('Lỗi: ' + result.message);
+      }
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Đang tải danh sách môn học...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-600 mb-4">Có lỗi xảy ra: {error}</p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          >
+            Thử lại
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const filteredCourses = courses.filter(course => 
     (filterStatus === 'all' || 
@@ -287,7 +472,7 @@ export default function DK_monTH() {
 
                       {group.registered_group ? (
                         <button
-                          onClick={() => handleUnregister(course.id)}
+                          onClick={() => handleUnregisterClick(course.id)}
                           className="w-full px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-medium"
                         >
                           Hủy đăng ký
@@ -308,10 +493,22 @@ export default function DK_monTH() {
                         </button>
                       ) : (
                         <button
-                          onClick={() => handleRegister(course.id, group.id)}
-                          className="w-full px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:shadow-lg transition-all font-medium"
+                          onClick={() => handleRegisterClick(course.id, group.id)}
+                          disabled={processingId === course.id}
+                          className={`w-full px-4 py-2 text-white rounded-lg transition-all font-medium flex items-center justify-center gap-2 ${
+                            processingId === course.id 
+                              ? 'bg-gray-400 cursor-wait' 
+                              : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:shadow-lg'
+                          }`}
                         >
-                          Đăng ký ngay
+                          {processingId === course.id ? (
+                            <>
+                              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                              Đang xử lý...
+                            </>
+                          ) : (
+                            'Đăng ký ngay'
+                          )}
                         </button>
                       )}
                     </div>

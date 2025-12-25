@@ -1,28 +1,149 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar, BookOpen, Users, Award, Bell, Search, Menu, X, Clock, TrendingUp, FileText, Settings, ClipboardList } from 'lucide-react';
 
-export default function SV_home() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [notifications, setNotifications] = useState(3);
+// ==================== DATA & API FUNCTIONS ====================
+// TODO: Replace these with actual API calls
 
-  const stats = [
-    { icon: BookOpen, label: 'Môn học TH', value: '12', color: 'bg-blue-500' },
-    { icon: Users, label: 'Sinh viên', value: '245', color: 'bg-green-500' },
-    { icon: Calendar, label: 'Phòng máy', value: '8', color: 'bg-purple-500' },
-    { icon: Award, label: 'Buổi TH tuần này', value: '24', color: 'bg-orange-500' }
+const fetchDashboardStats = async () => {
+  // TODO: Replace with actual API call
+  // const response = await fetch('/api/student/dashboard/stats');
+  // return response.json();
+  
+  return {
+    totalSubjects: 12,
+    totalStudents: 245,
+    totalRooms: 8,
+    weekSessions: 24
+  };
+};
+
+const fetchUpcomingSessions = async () => {
+  // TODO: Replace with actual API call
+  // const response = await fetch('/api/student/sessions/upcoming');
+  // return response.json();
+  
+  return [
+    { 
+      id: 1, 
+      subject: 'Lập trình Web', 
+      room: 'Phòng A101 - Máy 05', 
+      time: '14:00 - 16:00', 
+      date: '23/12/2024', 
+      status: 'upcoming', 
+      teacher: 'TS. Nguyễn Văn A' 
+    },
+    { 
+      id: 2, 
+      subject: 'Cơ sở dữ liệu', 
+      room: 'Phòng B203 - Máy 12', 
+      time: '08:00 - 10:00', 
+      date: '24/12/2024', 
+      status: 'upcoming', 
+      teacher: 'ThS. Trần Thị B' 
+    },
+    { 
+      id: 3, 
+      subject: 'Mạng máy tính', 
+      room: 'Phòng C305 - Máy 20', 
+      time: '15:00 - 17:00', 
+      date: '24/12/2024', 
+      status: 'scheduled', 
+      teacher: 'TS. Lê Văn C' 
+    }
   ];
+};
 
-  const upcomingSessions = [
-    { id: 1, subject: 'Lập trình Web', room: 'Phòng A101 - Máy 05', time: '14:00 - 16:00', date: '23/12/2024', status: 'upcoming', teacher: 'TS. Nguyễn Văn A' },
-    { id: 2, subject: 'Cơ sở dữ liệu', room: 'Phòng B203 - Máy 12', time: '08:00 - 10:00', date: '24/12/2024', status: 'upcoming', teacher: 'ThS. Trần Thị B' },
-    { id: 3, subject: 'Mạng máy tính', room: 'Phòng C305 - Máy 20', time: '15:00 - 17:00', date: '24/12/2024', status: 'scheduled', teacher: 'TS. Lê Văn C' }
-  ];
-
-  const recentActivities = [
+const fetchRecentActivities = async () => {
+  // TODO: Replace with actual API call
+  // const response = await fetch('/api/student/activities/recent');
+  // return response.json();
+  
+  return [
     { id: 1, action: 'Điểm danh', subject: 'Lập trình hướng đối tượng - Nhóm 2', time: '2 giờ trước', type: 'attendance' },
     { id: 2, action: 'Phân máy mới', subject: 'Phòng A101 - Nhóm 5', time: '5 giờ trước', type: 'assignment' },
     { id: 3, action: 'Thay đổi lịch', subject: 'Cấu trúc dữ liệu - Buổi 8', time: '1 ngày trước', type: 'schedule' },
     { id: 4, action: 'Báo cáo máy hỏng', subject: 'Phòng B203 - Máy 15', time: '2 ngày trước', type: 'report' }
+  ];
+};
+
+// ==================== CUSTOM HOOKS ====================
+
+const useDashboardData = () => {
+  const [stats, setStats] = useState(null);
+  const [upcomingSessions, setUpcomingSessions] = useState([]);
+  const [recentActivities, setRecentActivities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        const [statsData, sessionsData, activitiesData] = await Promise.all([
+          fetchDashboardStats(),
+          fetchUpcomingSessions(),
+          fetchRecentActivities()
+        ]);
+        
+        setStats(statsData);
+        setUpcomingSessions(sessionsData);
+        setRecentActivities(activitiesData);
+      } catch (err) {
+        setError(err.message);
+        console.error('Error loading dashboard data:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, []);
+
+  return { stats, upcomingSessions, recentActivities, loading, error };
+};
+
+// ==================== MAIN COMPONENT ====================
+
+export default function SV_home() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [notifications, setNotifications] = useState(3);
+  
+  const { stats, upcomingSessions, recentActivities, loading, error } = useDashboardData();
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Đang tải dữ liệu...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-600 mb-4">Có lỗi xảy ra: {error}</p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          >
+            Thử lại
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const statsConfig = [
+    { icon: BookOpen, label: 'Môn học TH', value: stats?.totalSubjects || '0', color: 'bg-blue-500' },
+    { icon: Users, label: 'Sinh viên', value: stats?.totalStudents || '0', color: 'bg-green-500' },
+    { icon: Calendar, label: 'Phòng máy', value: stats?.totalRooms || '0', color: 'bg-purple-500' },
+    { icon: Award, label: 'Buổi TH tuần này', value: stats?.weekSessions || '0', color: 'bg-orange-500' }
   ];
 
   return (
@@ -87,7 +208,7 @@ export default function SV_home() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {stats.map((stat, index) => {
+          {statsConfig.map((stat, index) => {
             const Icon = stat.icon;
             return (
               <div
